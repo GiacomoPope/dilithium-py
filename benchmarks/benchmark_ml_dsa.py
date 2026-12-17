@@ -16,16 +16,16 @@ def profile_ml_dsa(ML_DSA):
     lvars = {"ML_DSA": ML_DSA, "m": m, "pk": pk, "sk": sk, "sig": sig}
 
     cProfile.runctx(
-        "[ML_DSA.keygen() for _ in range(500)]", globals=gvars, locals=lvars, sort=1
+        "for _ in range(500): ML_DSA.keygen()", globals=gvars, locals=lvars, sort=1
     )
     # cProfile.runctx(
-    #     "[ML_DSA.sign(sk, m) for _ in range(500)]",
+    #     "for _ in range(500): ML_DSA.sign(sk, m)",
     #     globals=gvars,
     #     locals=lvars,
     #     sort=1,
     # )
     # cProfile.runctx(
-    #     "[ML_DSA.verify(pk, m, sig) for _ in range(500)]",
+    #     "for _ in range(500): ML_DSA.verify(pk, m, sig)",
     #     globals=gvars,
     #     locals=lvars,
     #     sort=1,
