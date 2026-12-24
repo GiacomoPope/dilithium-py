@@ -1,7 +1,14 @@
 import copy
 import unittest
 
-from dilithium_py.ml_dsa import ML_DSA_44, ML_DSA_65, ML_DSA_87
+from dilithium_py.ml_dsa import (
+    HASH_ML_DSA_44_WITH_SHA512,
+    HASH_ML_DSA_65_WITH_SHA512,
+    HASH_ML_DSA_87_WITH_SHA512,
+    ML_DSA_44,
+    ML_DSA_65,
+    ML_DSA_87,
+)
 
 try:
     from ecdsa import der
@@ -859,6 +866,44 @@ SfilR62HW5aowrKRDJMBMJo/kTilaTER9Vs8AJypR8Od/ILZjrHKpKnL6IX3hvqG
 5VvgYiIvi6kKl0BzMmsxISrs4KNKYA==
 -----END PUBLIC KEY-----
 """
+
+
+@unittest.skipUnless(ECDSA_PRESENT, "requires ecdsa package")
+class TestHashMLDSA(unittest.TestCase):
+    def generic_test_round_trip(self, hash_ml_dsa, oid):
+        self.assertEqual(hash_ml_dsa.oid, oid)
+
+        msg = b"message"
+        seed = bytes(range(32))
+        pk, sk = hash_ml_dsa.key_derive(seed)
+
+        new_ml_dsa, new_pk = pk_from_pem(pk_to_pem(hash_ml_dsa, pk))
+        self.assertIs(new_ml_dsa, hash_ml_dsa)
+        self.assertEqual(new_pk, pk)
+        self.assertTrue(new_ml_dsa.verify(new_pk, msg, hash_ml_dsa.sign(sk, msg)))
+
+        for form in ("seed", "expanded", "both"):
+            with self.subTest(form=form):
+                pem = sk_to_pem(hash_ml_dsa, sk, seed, form=form)
+                new_ml_dsa, new_sk, _, new_pk = sk_from_pem(pem)
+                self.assertIs(new_ml_dsa, hash_ml_dsa)
+                self.assertEqual(new_sk, sk)
+                self.assertEqual(new_pk, pk)
+
+    def test_hash_ml_dsa_44_with_sha512(self):
+        self.generic_test_round_trip(
+            HASH_ML_DSA_44_WITH_SHA512, (2, 16, 840, 1, 101, 3, 4, 3, 32)
+        )
+
+    def test_hash_ml_dsa_65_with_sha512(self):
+        self.generic_test_round_trip(
+            HASH_ML_DSA_65_WITH_SHA512, (2, 16, 840, 1, 101, 3, 4, 3, 33)
+        )
+
+    def test_hash_ml_dsa_87_with_sha512(self):
+        self.generic_test_round_trip(
+            HASH_ML_DSA_87_WITH_SHA512, (2, 16, 840, 1, 101, 3, 4, 3, 34)
+        )
 
 
 @unittest.skipUnless(ECDSA_PRESENT, "requires ecdsa package")
