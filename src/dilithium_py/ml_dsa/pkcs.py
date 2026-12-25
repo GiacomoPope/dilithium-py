@@ -13,12 +13,22 @@ except ImportError:
     raise ImportError("PKCS functionality requires the ecdsa library")
 
 
-from .default_parameters import ML_DSA_44, ML_DSA_65, ML_DSA_87
+from .default_parameters import (
+    HASH_ML_DSA_44_WITH_SHA512,
+    HASH_ML_DSA_65_WITH_SHA512,
+    HASH_ML_DSA_87_WITH_SHA512,
+    ML_DSA_44,
+    ML_DSA_65,
+    ML_DSA_87,
+)
 
 OIDS = {
     ML_DSA_44.oid: ML_DSA_44,
     ML_DSA_65.oid: ML_DSA_65,
     ML_DSA_87.oid: ML_DSA_87,
+    HASH_ML_DSA_44_WITH_SHA512.oid: HASH_ML_DSA_44_WITH_SHA512,
+    HASH_ML_DSA_65_WITH_SHA512.oid: HASH_ML_DSA_65_WITH_SHA512,
+    HASH_ML_DSA_87_WITH_SHA512.oid: HASH_ML_DSA_87_WITH_SHA512,
 }
 
 
